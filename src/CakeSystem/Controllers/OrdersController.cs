@@ -88,7 +88,7 @@ namespace CakeSystem.Controllers
             return Ok(orders.Select(o => new GetOrderDto(o.Id, o.Description)));
         }
 
-        [HttpGet("{orderId}/accept")]
+        [HttpPatch("{orderId}/accept")]
         [Authorize(Roles = "AccountManager")]
         public async Task<IActionResult> AcceptOrder(
             [FromRoute] string orderId,
@@ -108,11 +108,11 @@ namespace CakeSystem.Controllers
             return Ok();
         }
 
-        [HttpGet("{orderId}/reject")]
+        [HttpPatch("{orderId}/reject")]
         [Authorize(Roles = "AccountManager")]
         public async Task<IActionResult> RejectOrder(
             [FromRoute] string orderId,
-            [FromQuery, Required] string comment,
+            [FromBody, Required] string comment,
             [FromServices] IOrdersService ordersService,
             CancellationToken token)
         {
@@ -121,6 +121,43 @@ namespace CakeSystem.Controllers
                 User.FindFirstValue("sub"),
                 comment,
                 token);
+
+            return Ok();
+        }
+
+        [HttpPatch("{orderId}/cancel")]
+        [Authorize(Roles = "Client")]
+        public async Task<IActionResult> CancelOrder(
+            [FromRoute] string orderId,
+            [FromServices] IOrdersService ordersService,
+            CancellationToken token)
+        {
+            await ordersService.CancelAsync(
+                orderId,
+                User.FindFirstValue("sub"),
+                token);
+
+            return Ok();
+        }
+
+        [HttpPut("{orderId}/modify")]
+        [Authorize(Roles = "AccountManager")]
+        public async Task<IActionResult> PutOrder(
+            [FromRoute] string orderId,
+            [FromBody]  decimal? price,
+            [FromBody] DateTime? endAt,
+            [FromServices] IOrdersService ordersService,
+            CancellationToken token)
+        {
+            string managerLogin = User.FindFirstValue("sub");
+
+            await ordersService.PutAsync(
+                orderId, 
+                managerLogin,
+                price,
+                endAt,
+                token
+            ); 
 
             return Ok();
         }

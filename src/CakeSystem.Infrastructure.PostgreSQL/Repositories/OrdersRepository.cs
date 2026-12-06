@@ -169,7 +169,9 @@ namespace CakeSystem.Infrastructure.PostgreSQL.Repositories
 
                     Status = order.Status,
 
-                    OrderId = order.Id
+                    OrderId = order.Id,
+
+                    Comment = comment
                 };
 
                 await _dbContext.OrdersStatusHistory.AddAsync(historyRow, token);
@@ -180,6 +182,34 @@ namespace CakeSystem.Infrastructure.PostgreSQL.Repositories
             {
                 _semaphore.Release();
             }
+        }
+
+        public async Task PatchPriceAsync(
+            string orderId,
+            decimal price,
+            CancellationToken token)
+        {
+            var order = await _dbContext.Orders.FirstAsync(
+                    o => o.Id == orderId,
+                    token);
+
+            order.Price = price;
+
+            await _dbContext.SaveChangesAsync(token);
+        }
+
+        public async Task PatchEndDateAsync(
+            string orderId,
+            DateTime endDate,
+            CancellationToken token)
+        {
+            var order = await _dbContext.Orders.FirstAsync(
+                    o => o.Id == orderId,
+                    token);
+
+            order.EndDate = new DateOnly(endDate.Year, endDate.Month, endDate.Day);
+
+            await _dbContext.SaveChangesAsync(token);
         }
 
         public OrdersRepository(AppDbContext dbContext)

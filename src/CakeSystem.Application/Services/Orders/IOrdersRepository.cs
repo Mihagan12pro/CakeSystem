@@ -33,5 +33,15 @@ namespace CakeSystem.Application.Services.Orders
             string orderId, 
             string managerId, 
             CancellationToken token);
+
+        Task PatchPriceAsync(
+            string orderId,
+            decimal price,
+            CancellationToken token);
+
+        Task PatchEndDateAsync(
+            string orderId,
+            DateTime endDate,
+            CancellationToken token);
     }
 }

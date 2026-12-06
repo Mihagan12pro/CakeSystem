@@ -42,7 +42,7 @@ namespace CakeSystem.Application.Services.Orders
             CancellationToken token)
         {
             Order order = await _ordersRepository.GetByIdAsync(orderId, token);
-            if (order.Status != Domain.Enums.OrderStatus.New)
+            if (order.Status != OrderStatus.New)
                 throw new ConflictException("Only orders with the status \"new\" are accepted!");
 
 
@@ -76,6 +76,50 @@ namespace CakeSystem.Application.Services.Orders
             string orderId,
             CancellationToken token)
                 => await _ordersRepository.GetByIdAsync(orderId, token);
+
+        public async Task CancelAsync(
+            string orderId,
+            string userId,
+            CancellationToken token)
+        {
+            var order = await _ordersRepository.GetByIdAsync(orderId, token);
+            if (userId != order.ClientLogin)
+                throw new ForbidException("This user has no right to cancel this order!");
+            else if (order.Status == OrderStatus.Done || order.Status == OrderStatus.Ready)
+                throw new ConflictException("Too late for rejecting this order!");
+
+            await _ordersRepository.ModifyStatusAsync(
+               orderId,
+               OrderStatus.Cancelled,
+               string.Empty,
+               token);
+        }
+
+        public async Task PutAsync(
+            string orderId, 
+            string managerLogin,
+            decimal? price,
+            DateTime? endAt, 
+            CancellationToken token)
+        {
+            var order = await _ordersRepository.GetByIdAsync(
+                orderId, 
+                token
+            );
+
+            if (order.ManagerLogin != managerLogin)
+                throw new ForbidException("This user has no rights for modifying this order!");
+            else if (order.Status == OrderStatus.New)
+                throw new BadInputException("Only orders with status \"accepted\" can be modified!");
+            else if (order.Status != OrderStatus.Accepted)
+                throw new ConflictException("Too late for modifying this order!");
+
+            if (price != null)
+                await _ordersRepository.PatchPriceAsync(orderId, price.Value, token);
+
+            if (endAt != null)
+                await _ordersRepository.PatchEndDateAsync(orderId, endAt.Value, token);
+        }
 
         public OrdersService(IOrdersRepository ordersRepository)
         {
