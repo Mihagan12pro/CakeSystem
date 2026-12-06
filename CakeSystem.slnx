@@ -2,9 +2,9 @@
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
   </Folder>
-  <Folder Name="/Static/">
-    <File Path="Static/Components.xls" />
-    <File Path="Static/Users.xls" />
+  <Folder Name="/Static/" />
+  <Folder Name="/Static/Seed/">
+    <File Path="Static/Seed/Users.sql" />
   </Folder>
   <Project Path="src/CakeSystem.Application/CakeSystem.Application.csproj" Id="fd1a64fe-239c-4709-ba60-44c579a7b6ef" />
   <Project Path="src/CakeSystem.Domain/CakeSystem.Domain.csproj" Id="2993ad44-af71-4017-bae5-054bba136527" />

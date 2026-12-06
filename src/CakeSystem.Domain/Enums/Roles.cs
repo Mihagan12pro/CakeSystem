@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using CakeSystem.Domain.Entities;
+using System.Text.Json.Serialization;
 
 namespace CakeSystem.Domain.Enums
 {
