@@ -1,6 +1,5 @@
 ﻿using CakeSystem.Application.DTOs.Orders;
 using CakeSystem.Domain.Entities.Order;
-using Org.BouncyCastle.Crypto.Engines;
 
 namespace CakeSystem.Application.Services.Orders
 {
@@ -16,12 +15,11 @@ namespace CakeSystem.Application.Services.Orders
             string orderId,
             CancellationToken token);
 
-        Task<bool> CheckAccoungManagerAsync(
-            string login,
+        Task<bool> HasAccountManagerAsync(
             string orderId,
             CancellationToken token);
 
-        Task<bool> HasAccountManagerAsync(
+        Task<Order> GetOrderAsync(
             string orderId,
             CancellationToken token);
 
@@ -36,6 +34,12 @@ namespace CakeSystem.Application.Services.Orders
         Task SetAccountManagerAsync(
             string orderId,
             string managerId,
+            CancellationToken token);
+
+        Task RejectAsync(
+            string orderId,
+            string managerId,
+            string reason,
             CancellationToken token);
     }
 }

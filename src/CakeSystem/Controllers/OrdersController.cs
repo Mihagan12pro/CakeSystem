@@ -1,10 +1,12 @@
 ﻿using CakeSystem.Application;
 using CakeSystem.Application.DTOs.Orders;
 using CakeSystem.Application.Services.Orders;
+using CakeSystem.Application.Utils;
 using CakeSystem.Domain.Entities.Order;
 using CakeSystem.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
 namespace CakeSystem.Controllers
@@ -27,7 +29,9 @@ namespace CakeSystem.Controllers
                 token
             );
 
-            return Created($"{Request.Scheme}://{Request.Host}/api/orders/{id}", id);
+            string uriSubPath = UriWizard.EncodePartOfUri($"/api/orders/{id}");
+
+            return Created(UriWizard.CreateUri(Request, uriSubPath), id);
        }
 
         [HttpGet("{id}")]
@@ -99,6 +103,23 @@ namespace CakeSystem.Controllers
             await ordersService.SetAccountManagerAsync(
                 orderId,
                 managerLogin,
+                token);
+
+            return Ok();
+        }
+
+        [HttpGet("{orderId}/reject")]
+        [Authorize(Roles = "AccountManager")]
+        public async Task<IActionResult> RejectOrder(
+            [FromRoute] string orderId,
+            [FromQuery, Required] string comment,
+            [FromServices] IOrdersService ordersService,
+            CancellationToken token)
+        {
+            await ordersService.RejectAsync(
+                orderId,
+                User.FindFirstValue("sub"),
+                comment,
                 token);
 
             return Ok();

@@ -1,5 +1,6 @@
 ﻿using CakeSystem.Application.DTOs.Orders;
 using CakeSystem.Domain.Entities.Order;
+using CakeSystem.Domain.Enums;
 
 namespace CakeSystem.Application.Services.Orders
 {
@@ -22,7 +23,13 @@ namespace CakeSystem.Application.Services.Orders
             string id,
             CancellationToken token);
 
-        Task SetAccoungManagerAsync(
+        Task ModifyStatusAsync(
+            string orderId,
+            OrderStatus orderStatus, 
+            string comment,
+            CancellationToken token);
+
+        Task SetAccountManagerAsync(
             string orderId, 
             string managerId, 
             CancellationToken token);

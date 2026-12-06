@@ -1,5 +1,7 @@
 ﻿using CakeSystem.Application.DTOs.Orders;
+using CakeSystem.Application.Exceptions.InputSide;
 using CakeSystem.Domain.Entities.Order;
+using CakeSystem.Domain.Enums;
 
 namespace CakeSystem.Application.Services.Orders
 {
@@ -29,14 +31,6 @@ namespace CakeSystem.Application.Services.Orders
             CancellationToken token)
                 => await _ordersRepository.GetOrdersAsync(filters, token);
 
-        public async Task<bool> CheckAccoungManagerAsync(
-            string login,
-            string orderId, 
-            CancellationToken token)
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task<bool> HasAccountManagerAsync(
             string orderId,
             CancellationToken token)
@@ -47,8 +41,41 @@ namespace CakeSystem.Application.Services.Orders
             string managerId,
             CancellationToken token)
         {
-            throw new NotImplementedException();
+            Order order = await _ordersRepository.GetByIdAsync(orderId, token);
+            if (order.Status != Domain.Enums.OrderStatus.New)
+                throw new ConflictException("Only orders with the status \"new\" are accepted!");
+
+
+            await _ordersRepository.SetAccountManagerAsync(orderId, managerId, token);
         }
+
+        public async Task RejectAsync(
+            string orderId, 
+            string managerId, 
+            string reason,
+            CancellationToken token)
+        {
+            var order = await _ordersRepository.GetByIdAsync(orderId, token);
+            if (order.ManagerLogin == null)
+                throw new BadInputException("This order does not have a manager!");
+            else if (order.ManagerLogin != managerId)
+                throw new ForbidException("This user has no rights for rejecting this order!");
+            else if (order.Status == OrderStatus.Done || order.Status == OrderStatus.Cancelled)
+                throw new ConflictException("Too late for rejecting this order!");
+            else if (order.Status == OrderStatus.Rejected)
+                throw new ConflictException("This order had been already rejected!");
+
+            await _ordersRepository.ModifyStatusAsync(
+                orderId, 
+                OrderStatus.Rejected,
+                reason,
+                token);
+        }
+
+        public async Task<Order> GetOrderAsync(
+            string orderId,
+            CancellationToken token)
+                => await _ordersRepository.GetByIdAsync(orderId, token);
 
         public OrdersService(IOrdersRepository ordersRepository)
         {

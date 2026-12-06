@@ -70,19 +70,16 @@ namespace CakeSystem.Infrastructure.PostgreSQL.Repositories
 
                 Status = OrderStatus.New
             };
-            OrderHistoryRow historyRow = new OrderHistoryRow
-            {
-                ChangedAt = dateTime,
-
-                Status = order.Status,
-
-                OrderId = order.Id
-            };
 
             await _dbContext.Orders.AddAsync(order, token);
-            await _dbContext.OrdersStatusHistory.AddAsync(historyRow, token);
-
             await _dbContext.SaveChangesAsync(token);
+
+            await ModifyStatusAsync(
+                order.Id, 
+                order.Status,
+                string.Empty,
+                token
+            );
 
             return order.Id;
         }
@@ -112,7 +109,7 @@ namespace CakeSystem.Infrastructure.PostgreSQL.Repositories
             return orders;
         }
 
-        public async Task SetAccoungManagerAsync(
+        public async Task SetAccountManagerAsync(
             string orderId, 
             string managerLogin, 
             CancellationToken token)
@@ -129,7 +126,53 @@ namespace CakeSystem.Infrastructure.PostgreSQL.Repositories
                     throw new ConflictException("This order already has a manager!");
 
                 order.ManagerLogin = managerLogin;
+                order.Status = OrderStatus.Accepted;
 
+                OrderHistoryRow historyRow = new OrderHistoryRow
+                {
+                    ChangedAt = DateTime.UtcNow,
+
+                    Status = order.Status,
+
+                    OrderId = order.Id
+                };
+
+                await _dbContext.OrdersStatusHistory.AddAsync(historyRow, token);
+
+                await _dbContext.SaveChangesAsync(token);
+            }
+            finally
+            {
+                _semaphore.Release();
+            }
+        }
+
+        public async Task ModifyStatusAsync(
+            string orderId, 
+            OrderStatus orderStatus,
+            string comment,
+            CancellationToken token)
+        {
+            try
+            {
+                await _semaphore.WaitAsync(token);
+
+                var order = await _dbContext.Orders.FirstAsync(
+                    o => o.Id == orderId,
+                    token);
+
+                order.Status = orderStatus;
+
+                OrderHistoryRow historyRow = new OrderHistoryRow
+                {
+                    ChangedAt = DateTime.UtcNow,
+
+                    Status = order.Status,
+
+                    OrderId = order.Id
+                };
+
+                await _dbContext.OrdersStatusHistory.AddAsync(historyRow, token);
 
                 await _dbContext.SaveChangesAsync(token);
             }
