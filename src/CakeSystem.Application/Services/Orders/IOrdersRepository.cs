@@ -21,5 +21,10 @@ namespace CakeSystem.Application.Services.Orders
         Task<OrderHistoryRow> GetLastChangesAsync(
             string id,
             CancellationToken token);
+
+        Task SetAccoungManagerAsync(
+            string orderId, 
+            string managerId, 
+            CancellationToken token);
     }
 }

@@ -2,6 +2,7 @@ using CakeSystem.Application;
 using CakeSystem.Domain.ValueObjects;
 using CakeSystem.Infrastructure.PostgreSQL;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Reflection;
@@ -86,6 +87,12 @@ namespace CakeSystem
             builder.Services.AddApplicationServices();
 
             var app = builder.Build();
+
+            using(var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                context.Database.Migrate();
+            }
 
             if (app.Environment.IsDevelopment())
             {

@@ -29,6 +29,27 @@ namespace CakeSystem.Application.Services.Orders
             CancellationToken token)
                 => await _ordersRepository.GetOrdersAsync(filters, token);
 
+        public async Task<bool> CheckAccoungManagerAsync(
+            string login,
+            string orderId, 
+            CancellationToken token)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<bool> HasAccountManagerAsync(
+            string orderId,
+            CancellationToken token)
+                => (await _ordersRepository.GetByIdAsync(orderId, token)).ManagerLogin != null;
+
+        public async Task SetAccountManagerAsync(
+            string orderId,
+            string managerId,
+            CancellationToken token)
+        {
+            throw new NotImplementedException();
+        }
+
         public OrdersService(IOrdersRepository ordersRepository)
         {
             _ordersRepository = ordersRepository;           

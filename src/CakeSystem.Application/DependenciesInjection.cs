@@ -1,5 +1,4 @@
-﻿using CakeSystem.Application.Hosted;
-using CakeSystem.Application.Security.Hashers.SHA256;
+﻿using CakeSystem.Application.Security.Hashers.SHA256;
 using CakeSystem.Application.Security.Jwt;
 using CakeSystem.Application.Services.Auth;
 using CakeSystem.Application.Services.Orders;
@@ -29,9 +28,6 @@ namespace CakeSystem.Application
 
         private static IServiceCollection AddHostedServices(this IServiceCollection services)
         {
-            services.AddHostedService<UsersBackgroundService>();
-            services.AddHostedService<ComponentsBackgroundService>();
-
             return services;
         }
 

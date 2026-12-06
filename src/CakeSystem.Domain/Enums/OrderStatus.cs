@@ -4,6 +4,10 @@
     {
         New,
 
+        Accepted,
+
+        Rejected,
+
         Cancelled,
 
         Purchasing,

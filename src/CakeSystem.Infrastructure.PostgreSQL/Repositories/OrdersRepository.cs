@@ -1,5 +1,6 @@
 ﻿using CakeSystem.Application;
 using CakeSystem.Application.DTOs.Orders;
+using CakeSystem.Application.Exceptions.InputSide;
 using CakeSystem.Application.Services.Orders;
 using CakeSystem.Domain.Entities;
 using CakeSystem.Domain.Entities.Order;
@@ -12,6 +13,8 @@ namespace CakeSystem.Infrastructure.PostgreSQL.Repositories
     internal class OrdersRepository : IOrdersRepository
     {
         private readonly AppDbContext _dbContext;
+
+        private readonly SemaphoreSlim _semaphore = new SemaphoreSlim(1, 1);
 
         public async Task<string> AddAsync(
             NewOrderDto orderDto, 
@@ -107,6 +110,33 @@ namespace CakeSystem.Infrastructure.PostgreSQL.Repositories
                 orders = orders.Where(filter);
 
             return orders;
+        }
+
+        public async Task SetAccoungManagerAsync(
+            string orderId, 
+            string managerLogin, 
+            CancellationToken token)
+        {
+            try
+            {
+                await _semaphore.WaitAsync(token);
+
+                var order = await _dbContext.Orders.FirstAsync(
+                    o => o.Id == orderId,
+                    token);
+
+                if (order.ManagerLogin != null)
+                    throw new ConflictException("This order already has a manager!");
+
+                order.ManagerLogin = managerLogin;
+
+
+                await _dbContext.SaveChangesAsync(token);
+            }
+            finally
+            {
+                _semaphore.Release();
+            }
         }
 
         public OrdersRepository(AppDbContext dbContext)

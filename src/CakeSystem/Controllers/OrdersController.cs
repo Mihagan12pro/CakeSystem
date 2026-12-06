@@ -52,6 +52,7 @@ namespace CakeSystem.Controllers
         }
 
         [HttpGet("all")]
+        [Authorize]
         public async Task<IActionResult> GetAll(
             [FromQuery] OrderStatus? status,
             [FromServices] IOrdersService ordersService,
@@ -81,6 +82,26 @@ namespace CakeSystem.Controllers
             var orders = await ordersService.GetOrdersAsync(filters, token);
 
             return Ok(orders.Select(o => new GetOrderDto(o.Id, o.Description)));
+        }
+
+        [HttpGet("{orderId}/accept")]
+        [Authorize(Roles = "AccountManager")]
+        public async Task<IActionResult> AcceptOrder(
+            [FromRoute] string orderId,
+            [FromServices] IOrdersService ordersService,
+            CancellationToken token)
+        {
+            if (await ordersService.HasAccountManagerAsync(orderId, token))
+                return Forbid("This order already has a manager!");
+
+            string managerLogin = User.FindFirstValue("sub");
+
+            await ordersService.SetAccountManagerAsync(
+                orderId,
+                managerLogin,
+                token);
+
+            return Ok();
         }
     }
 }
