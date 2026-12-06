@@ -13,6 +13,8 @@ namespace CakeSystem.Domain.Entities.Order
 
         public required OrderStatus Status { get; set; }
 
+        public string? Comment { get; set; }
+
         [JsonIgnore]
         public Order? Order { get; set; }
     }
